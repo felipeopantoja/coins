@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-start-rgb: 10, 10, 10;
+  --background-end-rgb: 0, 0, 0;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(to bottom,
+      rgb(var(--background-start-rgb)),
+      rgb(var(--background-end-rgb)));
+  min-height: 100vh;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+  @apply bg-black/30 backdrop-blur-xl border border-white/10 shadow-2xl rounded-xl transition-all duration-300 hover:bg-black/40 hover:border-white/20;
+}
+
+.glass-card {
+  @apply bg-gradient-to-br from-white/5 to-white/0 backdrop-blur-lg border border-white/10 shadow-lg rounded-xl transition-transform duration-300 hover:-translate-y-1;
+}
+
+/* Ant Design Overrides for Dark Mode */
+.ant-picker-panel-container {
+  background: #1f1f1f !important;
+}
+
+.ant-picker-header {
+  color: white !important;
+}
+
+.ant-picker-content th {
+  color: white !important;
+}
+
+.ant-picker-cell-in-view {
+  color: white !important;
+}
+
+.ant-table {
+  background: transparent !important;
+}
+
+.ant-table-thead>tr>th {
+  background: #1f1f1f !important;
+  color: #e2e8f0 !important;
+  border-bottom: 1px solid #334155 !important;
+}
+
+.ant-table-tbody>tr>td {
+  border-bottom: 1px solid #1e293b !important;
+  color: #cbd5e1 !important;
+}
+
+.ant-table-tbody>tr.ant-table-row:hover>td {
+  background: #1e1e2e !important;
+}
+
+.ant-modal-content {
+  background-color: #1a1a1a !important;
+  color: white !important;
+  border: 1px solid #333;
+}
+
+.ant-modal-title {
+  background-color: transparent !important;
+  color: white !important;
+}
+
+.ant-modal-close {
+  color: white !important;
+}
+
+.ant-pagination-item a {
+  color: white !important;
+}
+
+.ant-pagination-item-active {
+  background-color: #7c3aed !important;
+  border-color: #7c3aed !important;
+}
+
+input,
+.ant-input,
+.ant-input-number-input {
+  background-color: #1a1a1a !important;
+  color: white !important;
+  border-color: #333 !important;
+}
+
+.ant-select-selector {
+  background-color: #1a1a1a !important;
+  color: white !important;
+  border-color: #333 !important;
+}
