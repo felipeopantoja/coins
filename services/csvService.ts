@@ -1,71 +1,79 @@
-import fs from 'fs';
-import path from 'path';
-import Papa from 'papaparse';
+import prisma from '@/lib/prisma';
 import { Expense } from '@/types';
 
-const CSV_FILE_PATH = path.join(process.cwd(), 'orcamento.csv');
-
-// Garante que o arquivo existe
-const initializeFile = () => {
-    if (!fs.existsSync(CSV_FILE_PATH)) {
-        fs.writeFileSync(CSV_FILE_PATH, '');
-    }
-};
+// O nome do arquivo foi mantido como csvService.ts para evitar quebrar importações,
+// mas as funções agora utilizam o Prisma (SQLite) diretamente.
 
 export const getExpenses = async (): Promise<Expense[]> => {
-    initializeFile();
-    const fileContent = fs.readFileSync(CSV_FILE_PATH, 'utf8');
-
-    return new Promise((resolve) => {
-        Papa.parse<Expense>(fileContent, {
-            header: true,
-            skipEmptyLines: true,
-            dynamicTyping: true, // Converte números e booleanos automaticamente
-            complete: (results) => {
-                const mapped = (results.data as Expense[]).map(e => ({
-                    ...e,
-                    meio_a_meio: e.meio_a_meio === true || String(e.meio_a_meio) === 'true'
-                }));
-                resolve(mapped);
-            },
-        });
+    const expenses = await prisma.expense.findMany({
+        orderBy: { createdAt: 'asc' }
     });
-};
-
-export const saveExpenses = async (expenses: Expense[]) => {
-    const csv = Papa.unparse(expenses);
-    fs.writeFileSync(CSV_FILE_PATH, csv);
+    
+    // Mapeamento necessário por causa dos casts do Prisma x Types
+    return expenses.map(e => ({
+        id: e.id,
+        data: e.data,
+        descricao: e.descricao,
+        valor: e.valor,
+        responsavel: e.responsavel as any,
+        cartao_utilizado: e.cartao_utilizado as any,
+        parcelado: e.parcelado,
+        numero_parcelas: e.numero_parcelas,
+        parcela_atual: e.parcela_atual,
+        meio_a_meio: e.meio_a_meio
+    }));
 };
 
 export const addExpenses = async (newExpenses: Expense[]) => {
-    const current = await getExpenses();
-    const updated = [...current, ...newExpenses];
-    await saveExpenses(updated);
+    // Insere múltiplas despesas de uma vez
+    await prisma.expense.createMany({
+        data: newExpenses.map(e => ({
+            id: e.id,
+            data: e.data || new Date().toISOString(),
+            descricao: e.descricao,
+            valor: e.valor,
+            responsavel: e.responsavel || 'Felipe',
+            cartao_utilizado: e.cartao_utilizado || 'Felipe',
+            parcelado: e.parcelado || false,
+            numero_parcelas: e.numero_parcelas || 1,
+            parcela_atual: e.parcela_atual || '1/1',
+            meio_a_meio: e.meio_a_meio || false
+        }))
+    });
     return newExpenses;
 };
 
 export const updateExpense = async (updatedExpense: Expense) => {
-    const current = await getExpenses();
-    const index = current.findIndex(e => e.id === updatedExpense.id);
-    if (index !== -1) {
-        current[index] = updatedExpense;
-        await saveExpenses(current);
-        return updatedExpense;
-    }
-    throw new Error('Expense not found');
+    const updated = await prisma.expense.update({
+        where: { id: updatedExpense.id },
+        data: {
+            data: updatedExpense.data,
+            descricao: updatedExpense.descricao,
+            valor: updatedExpense.valor,
+            responsavel: updatedExpense.responsavel,
+            cartao_utilizado: updatedExpense.cartao_utilizado,
+            parcelado: updatedExpense.parcelado,
+            numero_parcelas: updatedExpense.numero_parcelas,
+            parcela_atual: updatedExpense.parcela_atual,
+            meio_a_meio: updatedExpense.meio_a_meio
+        }
+    });
+    
+    return {
+        ...updated,
+        responsavel: updated.responsavel as any,
+        cartao_utilizado: updated.cartao_utilizado as any
+    };
 };
 
 export const clearAllExpenses = async () => {
-    fs.writeFileSync(CSV_FILE_PATH, '');
+    await prisma.expense.deleteMany({});
     return true;
 };
 
 export const deleteExpense = async (id: string) => {
-    const current = await getExpenses();
-    const filtered = current.filter(e => e.id !== id);
-    if (filtered.length !== current.length) {
-        await saveExpenses(filtered);
-        return true;
-    }
-    throw new Error('Expense not found');
+    await prisma.expense.delete({
+        where: { id }
+    });
+    return true;
 };
