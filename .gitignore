@@ -37,3 +37,5 @@ next-env.d.ts
 # secret files
 *.csv
 *.xlsx
+*.db
+*.db-journal
