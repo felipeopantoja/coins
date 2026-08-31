@@ -30,7 +30,7 @@ export default function ExpensesTable({ expenses, loading }: ExpensesTableProps)
 
     const handleDelete = async (id: string) => {
         try {
-            const res = await fetch(`/api/expenses?id=${id}`, {
+            const res = await fetch(`/coins/api/expenses?id=${id}`, {
                 method: 'DELETE',
             });
 
@@ -49,7 +49,7 @@ export default function ExpensesTable({ expenses, loading }: ExpensesTableProps)
         if (!editingExpense) return;
 
         try {
-            const res = await fetch('/api/expenses', {
+            const res = await fetch('/coins/api/expenses', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...editingExpense, ...values })

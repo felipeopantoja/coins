@@ -25,7 +25,7 @@ export default function AdminDashboard() {
 
     const fetchUsers = async () => {
         try {
-            const res = await fetch('/api/admin/users');
+            const res = await fetch('/coins/api/admin/users');
             if (res.ok) {
                 const data = await res.json();
                 setUsers(data);
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
             onOk: async () => {
                 setLoading(true);
                 try {
-                    const res = await fetch('/api/admin/clear', { method: 'POST' });
+                    const res = await fetch('/coins/api/admin/clear', { method: 'POST' });
                     if (res.ok) {
                         message.success('Banco de dados limpo com sucesso!');
                         window.location.reload();
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
 
     const handleCreateUser = async (values: any) => {
         try {
-            const res = await fetch('/api/admin/users', {
+            const res = await fetch('/coins/api/admin/users', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(values)
@@ -95,7 +95,7 @@ export default function AdminDashboard() {
 
     const handleDeleteUser = async (id: string) => {
         try {
-            const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+            const res = await fetch(`/coins/api/admin/users/${id}`, { method: 'DELETE' });
             if (res.ok) {
                 message.success('Usuário excluído!');
                 fetchUsers();
@@ -110,7 +110,7 @@ export default function AdminDashboard() {
     const handleChangePassword = async (values: any) => {
         if (!selectedUserId) return;
         try {
-            const res = await fetch(`/api/admin/users/${selectedUserId}`, {
+            const res = await fetch(`/coins/api/admin/users/${selectedUserId}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ password: values.password })

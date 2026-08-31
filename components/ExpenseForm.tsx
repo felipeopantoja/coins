@@ -109,7 +109,7 @@ export default function ExpenseForm({ open, onCancel, onSuccess }: ExpenseFormPr
                         return;
                     }
 
-                    const response = await fetch('/api/expenses', {
+                    const response = await fetch('/coins/api/expenses', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload),
@@ -155,7 +155,7 @@ export default function ExpenseForm({ open, onCancel, onSuccess }: ExpenseFormPr
                 meio_a_meio: values.meio_a_meio || false,
             };
 
-            const response = await fetch('/api/expenses', {
+            const response = await fetch('/coins/api/expenses', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),

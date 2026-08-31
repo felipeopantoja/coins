@@ -26,7 +26,7 @@ export default function Home() {
     const fetchExpenses = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/api/expenses');
+            const res = await fetch('/coins/api/expenses');
             if (!res.ok) throw new Error('Falha ao buscar');
             const data = await res.json();
             setExpenses(data);
