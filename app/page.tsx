@@ -5,6 +5,7 @@ import { Button, DatePicker, message, Spin, Tooltip } from 'antd';
 import { PlusOutlined, LogoutOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { signOut, useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import ptBR from 'antd/es/date-picker/locale/pt_BR';
 
 import DashboardStats from '@/components/DashboardStats';
@@ -15,13 +16,20 @@ import { calculateSettlement } from '@/utils/calculations';
 import { Expense } from '@/types';
 
 export default function Home() {
-    const { data: session } = useSession();
+    const router = useRouter();
+    const { data: session, status } = useSession();
     const [expenses, setExpenses] = useState<Expense[]>([]);
     const [filteredExpenses, setFilteredExpenses] = useState<Expense[]>([]);
     const [loading, setLoading] = useState(true);
     const [currentMonth, setCurrentMonth] = useState(dayjs());
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [stats, setStats] = useState<any>(null);
+
+    useEffect(() => {
+        if (status === 'unauthenticated') {
+            router.push('/login');
+        }
+    }, [status, router]);
 
     const fetchExpenses = async () => {
         setLoading(true);
@@ -80,7 +88,7 @@ export default function Home() {
                     <Tooltip title="Sair do Sistema">
                         <Button
                             icon={<LogoutOutlined />}
-                            onClick={() => signOut()}
+                            onClick={() => signOut({ callbackUrl: '/coins/login' })}
                             danger
                         />
                     </Tooltip>
