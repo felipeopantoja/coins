@@ -7,6 +7,16 @@ const rateLimitMap = new Map<string, { count: number; lastAttempt: number }>();
 const MAX_ATTEMPTS = 5;
 const BLOCK_DURATION_MS = 5 * 60 * 1000;
 
+// Limpeza periódica de entradas expiradas para evitar vazamento de memória
+function cleanupRateLimitMap() {
+    const now = Date.now();
+    for (const [key, value] of rateLimitMap.entries()) {
+        if (now - value.lastAttempt > BLOCK_DURATION_MS * 2) {
+            rateLimitMap.delete(key);
+        }
+    }
+}
+
 export const authOptions: NextAuthOptions = {
     providers: [
         CredentialsProvider({
@@ -20,7 +30,12 @@ export const authOptions: NextAuthOptions = {
                     return null;
                 }
 
-                const identifier = (req?.headers?.['x-forwarded-for'] as string) || credentials.username;
+                cleanupRateLimitMap();
+
+                const cleanUser = credentials.username.toLowerCase().trim();
+                const rawIp = (req?.headers?.['x-forwarded-for'] as string) || '';
+                const clientIp = rawIp.split(',')[0].trim() || 'local';
+                const identifier = `login_${cleanUser}_${clientIp}`;
                 const now = Date.now();
 
                 const attemptInfo = rateLimitMap.get(identifier) || { count: 0, lastAttempt: 0 };

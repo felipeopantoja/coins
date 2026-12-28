@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  coins-app:
+    build: .
+    container_name: coins-sistema
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3001:3000" # Mapeia apenas localmente para forçar tráfego via Apache SSL
+    volumes:
+      # Mantém a pasta do Prisma persistente (importante para o dev.db e arquivos temporários do SQLite)
+      - ./prisma:/app/prisma
+      # Mantém as variáveis de ambiente
+      - ./.env.local:/app/.env.local
+    environment:
+      - NODE_ENV=production

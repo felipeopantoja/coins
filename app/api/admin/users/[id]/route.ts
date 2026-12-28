@@ -11,6 +11,14 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     }
 
     try {
+        const targetUser = await prisma.user.findUnique({ where: { id: params.id } });
+        if (!targetUser) {
+            return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        }
+        if (targetUser.username === session.user.email) {
+            return NextResponse.json({ error: 'Não é permitido excluir o próprio usuário logado.' }, { status: 400 });
+        }
+
         await prisma.user.delete({
             where: { id: params.id }
         });
@@ -30,6 +38,13 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         const body = await req.json();
         const { password, name, role } = body;
         
+        if (role && role !== 'admin') {
+            const targetUser = await prisma.user.findUnique({ where: { id: params.id } });
+            if (targetUser && targetUser.username === session.user.email) {
+                return NextResponse.json({ error: 'Não é permitido revogar seu próprio privilégio de admin.' }, { status: 400 });
+            }
+        }
+
         const updateData: any = {};
         if (password) updateData.hash = bcrypt.hashSync(password, 10);
         if (name) updateData.name = name;
