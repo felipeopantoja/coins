@@ -10,11 +10,11 @@ const BLOCK_DURATION_MS = 5 * 60 * 1000;
 // Limpeza periódica de entradas expiradas para evitar vazamento de memória
 function cleanupRateLimitMap() {
     const now = Date.now();
-    for (const [key, value] of rateLimitMap.entries()) {
+    rateLimitMap.forEach((value, key) => {
         if (now - value.lastAttempt > BLOCK_DURATION_MS * 2) {
             rateLimitMap.delete(key);
         }
-    }
+    });
 }
 
 export const authOptions: NextAuthOptions = {
